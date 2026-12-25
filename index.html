@@ -1,303 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marcos</title>
-<meta name="description" content="Marcos — electronics, embedded and tinkering.">
+<title>Marcos Poier · Electronics &amp; PCB design</title>
+<meta name="description" content="I’m Marcos Poier. I design circuit boards, repair industrial electronics and build tools for my workbench.">
+<meta name="theme-color" content="#fffdf6">
+<meta property="og:image" content="https://marcospoier.github.io/art/invitation.webp">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-  :root {
-    --sky-top: #FFF8E6; --sky-mid: #F9E69C; --sky-low: #F4CD7F;
-    --hill-far: #F0B75E; --hill-mid: #E8A84A; --hill-near: #D99236;
-    --sun: #FFF6D2;
-    --red: #D8443A; --pink: #F6B8B0;
-    --ink: #5A321A; --ink-soft: #8F5136;
-    --card: rgba(255, 250, 236, .82); --card-line: #8F5136;
-    --chip: #F4CD7F;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --sky-top: #1B1430; --sky-mid: #4A2A4A; --sky-low: #B5603A;
-      --hill-far: #5B3326; --hill-mid: #3F2419; --hill-near: #2A1810;
-      --sun: #FFD98A;
-      --ink: #FFF0D0; --ink-soft: #F4CD7F;
-      --card: rgba(38, 24, 30, .78); --card-line: #E8B25A;
-      --chip: #5B3326;
-    }
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: var(--ink);
-    background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
-    background-attachment: fixed;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ---------- the scene (fixed, behind everything) ---------- */
-  .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .scene svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
-  .sun { animation: pulse 6s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
-  .tail { animation: swish 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-  @keyframes swish { 0%,100% { transform: rotate(-12deg); } 50% { transform: rotate(6deg); } }
-  .shide { animation: sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
-  @keyframes sway { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
-  .stars { opacity: 0; transition: opacity 1s; }
-  .lantern-glow { opacity: 0; }
-  @media (prefers-color-scheme: dark) {
-    .stars { opacity: 1; }
-    .lantern-glow { opacity: 1; animation: flicker 3s ease-in-out infinite; }
-  }
-  @keyframes flicker { 0%,100% { opacity: .75; } 40% { opacity: 1; } 60% { opacity: .85; } }
-  .twinkle { animation: twinkle 3s ease-in-out infinite; }
-  @keyframes twinkle { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
-
-  .petals { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-  .petal {
-    position: absolute; top: -20px; width: 12px; height: 16px;
-    background: var(--red); border-radius: 80% 0 80% 0;
-    animation: fall linear infinite;
-  }
-  .petal:nth-child(even) { background: var(--pink); }
-  @keyframes fall {
-    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
-    10%  { opacity: 1; }
-    90%  { opacity: 1; }
-    100% { transform: translate(-160px, 110vh) rotate(600deg); opacity: 0; }
-  }
-
-  /* ---------- content ---------- */
-  main { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; padding: 8vh 20px 48vh; }
-  .card {
-    background: var(--card); border: 3px solid var(--card-line); border-radius: 24px;
-    padding: 28px 32px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    box-shadow: 0 10px 30px rgba(90, 50, 26, .18);
-  }
-  .card + .card { margin-top: 22px; }
-  .hero { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
-  .avatar-wrap { position: relative; flex: none; }
-  .avatar { width: 140px; height: 140px; border-radius: 50%; border: 4px solid var(--card-line); display: block; background: var(--chip); }
-  .avatar-wrap svg { position: absolute; right: -6px; top: -2px; width: 40px; height: 40px; }
-  .hello { font-size: 15px; letter-spacing: 3px; font-weight: 700; color: var(--ink-soft); margin: 0; }
-  h1 { font-size: clamp(48px, 9vw, 78px); margin: 0; line-height: 1; letter-spacing: -1px; }
-  .tagline { font-size: 20px; color: var(--ink-soft); margin: 10px 0 18px; }
-  .links { display: flex; gap: 10px; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
-    font-weight: 700; font-size: 15px; padding: 9px 16px; border-radius: 999px;
-    color: #FFF8E6; background: var(--red); border: 2px solid var(--card-line);
-    transition: transform .15s;
-  }
-  .btn.alt { background: var(--chip); color: var(--ink); }
-  .btn:hover { transform: translateY(-2px) rotate(-1deg); }
-  .btn svg { width: 18px; height: 18px; fill: currentColor; }
-  h2 { margin: 0 0 14px; font-size: 24px; display: flex; align-items: center; gap: 10px; }
-  h2 svg { width: 28px; height: 28px; }
-  p { line-height: 1.6; font-size: 17px; margin: 0 0 8px; }
-  .repos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-  .repo {
-    display: block; text-decoration: none; color: inherit; padding: 16px 18px; border-radius: 16px;
-    border: 2px solid var(--card-line); background: color-mix(in srgb, var(--chip) 45%, transparent);
-    transition: transform .15s;
-  }
-  .repo:hover { transform: translateY(-3px); }
-  .repo b { font-size: 17px; color: var(--ink); }
-  .repo span { display: block; font-size: 14px; color: var(--ink-soft); margin-top: 6px; line-height: 1.45; }
-  .repo small { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 6px 12px; border-radius: 999px; background: var(--chip); border: 2px solid var(--card-line); font-weight: 600; font-size: 14px; }
-  footer { position: relative; z-index: 2; text-align: center; padding: 0 0 28px; color: var(--ink); font-weight: 600; text-shadow: 0 1px 0 rgba(255,255,255,.25); }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .petals { display: none; }
-  }
-  @media (max-width: 560px) {
-    .card { padding: 22px; }
-    .hero { justify-content: center; text-align: center; }
-    .links { justify-content: center; }
-  }
-</style>
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-<!-- background scene -->
-<div class="scene" aria-hidden="true">
-  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <radialGradient id="sunG" cx=".5" cy=".5" r=".5">
-        <stop offset="0" style="stop-color:var(--sun)"/>
-        <stop offset=".55" style="stop-color:var(--sun);stop-opacity:.7"/>
-        <stop offset="1" style="stop-color:var(--sun);stop-opacity:0"/>
-      </radialGradient>
-      <radialGradient id="glowG" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#FFC36B" stop-opacity=".9"/>
-        <stop offset="1" stop-color="#FFC36B" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="furG" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0" stop-color="#E8A84A"/><stop offset=".6" stop-color="#F4CD7F"/><stop offset="1" stop-color="#F9E69C"/>
-      </linearGradient>
-      <path id="shideP" d="M-5,0 l10,0 l-5,10 l8,0 l-6,11 l8,0 l-8,14 l-5,0 l5,-10 l-8,0 l6,-11 l-8,0 Z" fill="#FFFFFF" stroke="#C9B48F" stroke-width="1"/>
-      <g id="lantern">
-        <rect x="-3" y="-30" width="6" height="8" fill="#3A2418"/>
-        <rect x="-16" y="-22" width="32" height="44" rx="12" fill="#D8443A" stroke="#3A2418" stroke-width="3"/>
-        <path d="M-15,-8 H15 M-15,6 H15" stroke="#9E2C25" stroke-width="2"/>
-        <rect x="-8" y="22" width="16" height="6" fill="#3A2418"/>
-      </g>
-    </defs>
-
-    <!-- stars (dark mode) -->
-    <g class="stars" fill="#FFF3C9">
-      <circle class="twinkle" cx="120" cy="80" r="2"/><circle class="twinkle" cx="300" cy="160" r="1.6" style="animation-delay:-1s"/>
-      <circle class="twinkle" cx="520" cy="60" r="2.2" style="animation-delay:-2s"/><circle class="twinkle" cx="700" cy="190" r="1.5"/>
-      <circle class="twinkle" cx="880" cy="90" r="1.8" style="animation-delay:-.5s"/><circle class="twinkle" cx="1300" cy="70" r="2" style="animation-delay:-1.5s"/>
-      <circle class="twinkle" cx="1460" cy="200" r="1.6" style="animation-delay:-2.4s"/><circle class="twinkle" cx="1550" cy="110" r="2.1"/>
-      <circle class="twinkle" cx="40" cy="260" r="1.5" style="animation-delay:-.8s"/><circle class="twinkle" cx="1000" cy="40" r="1.7" style="animation-delay:-1.8s"/>
-    </g>
-
-    <circle class="sun" cx="1120" cy="430" r="260" fill="url(#sunG)"/>
-
-    <!-- far hills -->
-    <path d="M0,640 C200,580 380,610 560,590 C760,566 920,620 1120,580 C1300,548 1460,570 1600,556 L1600,900 L0,900 Z" style="fill:var(--hill-far)" opacity=".75"/>
-
-    <!-- torii gate -->
-    <g transform="translate(980,330)">
-      <path d="M-50,8 C60,-8 300,-8 410,8 L416,-20 C300,-36 60,-36 -56,-20 Z" fill="#3A2418"/>
-      <rect x="-28" y="10" width="376" height="22" rx="3" fill="#D8443A"/>
-      <rect x="-16" y="62" width="352" height="18" fill="#D8443A"/>
-      <rect x="150" y="32" width="20" height="30" fill="#D8443A"/>
-      <rect x="28" y="32" width="28" height="300" fill="#D8443A"/>
-      <rect x="264" y="32" width="28" height="300" fill="#D8443A"/>
-      <rect x="22" y="304" width="40" height="30" rx="3" fill="#3A2418"/>
-      <rect x="258" y="304" width="40" height="30" rx="3" fill="#3A2418"/>
-      <path d="M56,104 Q160,128 264,104" fill="none" stroke="#3A2418" stroke-width="11" stroke-linecap="round"/>
-      <path d="M56,104 Q160,128 264,104" fill="none" stroke="#C99A5B" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 8"/>
-      <g transform="translate(100,116)"><use class="shide" href="#shideP"/></g>
-      <g transform="translate(160,122)"><use class="shide" href="#shideP" style="animation-delay:-1s"/></g>
-      <g transform="translate(220,116)"><use class="shide" href="#shideP" style="animation-delay:-2s"/></g>
-    </g>
-
-    <!-- mid hills -->
-    <path d="M0,720 C220,660 420,700 640,684 C860,668 1020,712 1240,690 C1400,674 1520,690 1600,684 L1600,900 L0,900 Z" style="fill:var(--hill-mid)"/>
-
-    <!-- lanterns on a path -->
-    <g transform="translate(260,690)">
-      <circle class="lantern-glow" r="60" fill="url(#glowG)"/><use href="#lantern"/>
-    </g>
-    <g transform="translate(560,680) scale(.85)">
-      <circle class="lantern-glow" r="60" fill="url(#glowG)"/><use href="#lantern"/>
-    </g>
-
-    <!-- near hill -->
-    <path d="M0,820 C260,770 520,800 800,786 C1080,772 1320,812 1600,780 L1600,900 L0,900 Z" style="fill:var(--hill-near)"/>
-
-    <!-- fox tails swishing from the grass -->
-    <g transform="translate(1480,850) scale(1.2)"><g class="tail">
-      <path d="M0,0 C-50,-20 -80,-90 -60,-160 C-50,-195 -20,-225 10,-235 C0,-215 5,-200 20,-195 C10,-180 18,-165 32,-162 C25,-145 32,-130 45,-128 C40,-100 45,-60 40,-30 C35,-10 20,0 0,0 Z" fill="url(#furG)" stroke="#8F5136" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M-60,-160 C-50,-195 -20,-225 10,-235 C0,-215 5,-200 20,-195 C10,-180 18,-165 32,-162 C25,-145 32,-130 45,-128 C10,-140 -30,-140 -60,-160 Z" fill="#FFFFFF" stroke="#8F5136" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M-30,-60 C-28,-90 -20,-110 -8,-125 M5,-50 C8,-80 14,-100 22,-112" fill="none" stroke="#D99A44" stroke-width="3" stroke-linecap="round"/>
-    </g></g>
-    <g transform="translate(170,880) scale(-.8,.8)"><g class="tail" style="animation-delay:-1.6s">
-      <path d="M0,0 C-50,-20 -80,-90 -60,-160 C-50,-195 -20,-225 10,-235 C0,-215 5,-200 20,-195 C10,-180 18,-165 32,-162 C25,-145 32,-130 45,-128 C40,-100 45,-60 40,-30 C35,-10 20,0 0,0 Z" fill="url(#furG)" stroke="#8F5136" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M-60,-160 C-50,-195 -20,-225 10,-235 C0,-215 5,-200 20,-195 C10,-180 18,-165 32,-162 C25,-145 32,-130 45,-128 C10,-140 -30,-140 -60,-160 Z" fill="#FFFFFF" stroke="#8F5136" stroke-width="5" stroke-linejoin="round"/>
-    </g></g>
-  </svg>
-</div>
-<div class="petals" aria-hidden="true" id="petals"></div>
-
+<body id="top">
+<header>
+<nav class="wrap" aria-label="Main">
+<a class="logo" href="#top"><img width="42" height="38" src="favicon.svg" alt="">Marcos Poier</a>
+<a href="#projects">Projects</a><a href="#about">About</a>
+<a class="github" href="https://github.com/MarcosPoier"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.4 1 .1-.7.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.9 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.8 1.1.8 2.1v3.4c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>GitHub <span aria-hidden="true">↗</span></a>
+</nav></header>
 <main>
-  <section class="card hero">
-    <div class="avatar-wrap">
-      <img class="avatar" src="https://avatars.githubusercontent.com/u/93779126?v=4&s=280" alt="Marcos's avatar" width="140" height="140">
-      <svg viewBox="-20 -20 40 40" aria-hidden="true"><g>
-        <circle r="9" cy="-11" fill="#D8443A"/><circle r="9" cx="10.5" cy="-3.4" fill="#D8443A"/>
-        <circle r="9" cx="6.5" cy="8.9" fill="#D8443A"/><circle r="9" cx="-6.5" cy="8.9" fill="#D8443A"/>
-        <circle r="9" cx="-10.5" cy="-3.4" fill="#D8443A"/><circle r="7" fill="#F6B8B0"/><circle r="2.2" fill="#D8443A"/>
-      </g></svg>
-    </div>
-    <div>
-      <p class="hello">HI, I'M</p>
-      <h1>Marcos</h1>
-      <p class="tagline">electronics · embedded · tinkering</p>
-      <div class="links">
-        <a class="btn" href="https://github.com/MarcosPoier">
-          <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          GitHub
-        </a>
-        <a class="btn alt" href="#projects">Projects</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6 L18 20 L30 20 L40 6 L38 28 C36 38 30 42 24 42 C18 42 12 38 10 28 Z" fill="#F4CD7F" stroke="#8F5136" stroke-width="3" stroke-linejoin="round"/><path d="M12 12 L16 19 L13 22 Z M36 12 L32 19 L35 22 Z" fill="#FFF"/><circle cx="18" cy="28" r="2.5" fill="#5A321A"/><circle cx="30" cy="28" r="2.5" fill="#5A321A"/><path d="M22 34 L24 36 L26 34" fill="none" stroke="#5A321A" stroke-width="2" stroke-linecap="round"/></svg>About me</h2>
-    <p>I build and repair electronics: power supplies, sensors and test gear.</p>
-    <p>I like tools that make the bench easier, like loggers for my multimeter.</p>
-  </section>
-
-  <section class="card" id="projects">
-    <h2><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="22" y="2" width="4" height="6" fill="#3A2418"/><rect x="10" y="8" width="28" height="34" rx="10" fill="#D8443A" stroke="#3A2418" stroke-width="3"/><path d="M11 20 H37 M11 30 H37" stroke="#9E2C25" stroke-width="2"/><rect x="18" y="42" width="12" height="4" fill="#3A2418"/></svg>Projects</h2>
-    <div class="repos" id="repos">
-      <a class="repo" href="https://github.com/MarcosPoier/ut61eplus-logger">
-        <b>ut61eplus-logger</b>
-        <span>GUI to log data of multimeter UT61E+ with cable D-09A on Linux</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#F4CD7F" stroke="#8F5136" stroke-width="3"/><path d="M24 10 V24 L33 30" fill="none" stroke="#5A321A" stroke-width="3" stroke-linecap="round"/></svg>Tools I use</h2>
-    <div class="chips">
-      <span class="chip">Python</span><span class="chip">KiCad</span><span class="chip">EasyEDA</span>
-      <span class="chip">LTspice</span><span class="chip">Linux</span>
-    </div>
-  </section>
+<section class="hero">
+<img class="scene" src="art/invitation.webp" width="1774" height="887" fetchpriority="high" alt="A woman offers you a paper airplane at a sunny seaside station.">
+<div class="wrap">
+<h1><span>Hi, I’m</span>Marcos<span class="dot">.</span>
+<svg aria-hidden="true" viewBox="0 0 400 32"><path d="M4 26Q165 -4 393 13Q258 7 143 24" fill="none" stroke="#eda62b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</h1>
+<p>I design circuit boards, repair industrial electronics and build tools for my workbench.</p>
+<a class="button" href="#projects">Explore my projects <span aria-hidden="true">↓</span></a>
+</div>
+</section>
+<div class="paper">
+<div class="wrap grid">
+<section id="projects">
+<h2>On the bench</h2>
+<div id="list">
+<a class="project" href="https://github.com/MarcosPoier/tds340a-usb-interface">
+<svg viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-5 40 40)">
+<rect x="6" y="16" width="68" height="47" rx="5" fill="#fff5cb"/>
+<rect x="12" y="22" width="36" height="34" rx="4" fill="#164561"/>
+<path d="M15 39q4-22 10 0t10 0t10 0" stroke="#79ffcf"/><circle fill="#ffba42" cx="60" cy="30" r="6"/><path d="m60 30 3-4M54 43h12M54 50h12M17 64v4m45-4v4"/></g></svg>
+<div><h3>TDS 340A USB interface</h3><p>My oscilloscope has no USB port. I designed an isolated interface to capture waveforms on a computer. The prototype still needs building and testing.</p></div></a>
+<a class="project" href="https://github.com/MarcosPoier/ut61eplus-logger">
+<svg viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(7 40 40)">
+<rect x="16" y="4" width="40" height="64" rx="6" fill="#ffb952"/><path fill="#c5f1e7" d="M21 11h30v15H21Z"/><path d="M27 21v-6m5 6h1m5-6h7l-7 6h7"/><circle fill="#f6f5ec" cx="36" cy="42" r="11"/><path d="m31 47 10-10M25 60q0 22 22 12"/><path stroke="#df543a" d="M46 60Q68 74 66 46V29"/><path d="M66 33V17"/></g></svg>
+<div><h3>UT61E+ Logger</h3><p>I wrote a Linux app that plots live multimeter readings over USB and saves them to CSV for a closer look later.</p></div></a>
+</div>
+<a class="link" href="https://github.com/MarcosPoier?tab=repositories">All repositories ↗</a>
+<p style="margin-top:22px"><strong>My tools</strong> · KiCad, EasyEDA Pro, LTspice, Python and Linux</p>
+</section>
+<section id="about">
+<figure>
+<img src="art/airplane.webp" width="1774" height="887" loading="lazy" alt="Checking the folds of the paper airplane while the train approaches.">
+<figcaption>One last adjustment…</figcaption>
+</figure>
+<h2>About me</h2>
+<p>I repair industrial electronics down to the component, from power supplies to servo drives. I also take boards from schematic to layout in KiCad and EasyEDA Pro.</p>
+<p>For a four-layer battery and Ethernet board, I drew the power circuit and laid out most of the board. Another engineer designed the microcontroller section.</p>
+</section>
+</div>
+</div>
 </main>
-
-<footer>thanks for stopping by ~</footer>
-
-<script>
-  // falling petals
-  (function () {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var box = document.getElementById('petals');
-    for (var i = 0; i < 18; i++) {
-      var p = document.createElement('div');
-      p.className = 'petal';
-      var size = 8 + Math.random() * 8;
-      p.style.left = (Math.random() * 110) + 'vw';
-      p.style.width = size + 'px';
-      p.style.height = (size * 1.3) + 'px';
-      p.style.animationDuration = (9 + Math.random() * 9) + 's';
-      p.style.animationDelay = (-Math.random() * 18) + 's';
-      box.appendChild(p);
-    }
-  })();
-
-  // list public repos automatically (keeps the static card if the API fails)
-  fetch('https://api.github.com/users/MarcosPoier/repos?per_page=100&sort=updated')
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-    .then(function (repos) {
-      repos = repos.filter(function (r) {
-        return !r.fork && r.name !== 'MarcosPoier' && r.name.toLowerCase() !== 'marcospoier.github.io';
-      });
-      if (!repos.length) return;
-      var box = document.getElementById('repos');
-      box.textContent = '';
-      repos.forEach(function (r) {
-        var a = document.createElement('a');
-        a.className = 'repo'; a.href = r.html_url;
-        var b = document.createElement('b'); b.textContent = r.name; a.appendChild(b);
-        if (r.description) { var s = document.createElement('span'); s.textContent = r.description; a.appendChild(s); }
-        if (r.language) { var m = document.createElement('small'); m.textContent = r.language; a.appendChild(m); }
-        box.appendChild(a);
-      });
-    })
-    .catch(function () {});
-</script>
-</body>
-</html>
+<footer>
+<img class="scene" src="art/friends.webp" width="1774" height="887" loading="lazy" alt="Two friends comparing their paper airplanes as the train arrives.">
+<div class="wrap"><h2>Thanks for stopping by!</h2>
+<p>I’m open to remote PCB design and schematic review work.</p>
+<a class="button" href="https://www.linkedin.com/in/marcos-poier/">Say hello on LinkedIn <span aria-hidden="true">↗</span></a>
+</div>
+</footer>
+<script src="page.js"></script>
+</body></html>

@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40">
-  <circle r="9" cy="-11" fill="#D8443A"/><circle r="9" cx="10.5" cy="-3.4" fill="#D8443A"/>
-  <circle r="9" cx="6.5" cy="8.9" fill="#D8443A"/><circle r="9" cx="-6.5" cy="8.9" fill="#D8443A"/>
-  <circle r="9" cx="-10.5" cy="-3.4" fill="#D8443A"/><circle r="7" fill="#F6B8B0"/><circle r="2.2" fill="#D8443A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 54" stroke="#103f6a" stroke-linejoin="round" stroke-width="2.4">
+<path fill="#eafaff" d="M2 16 57 3 34 49 23 31Z"/>
+<path fill="#43adf5" d="M2 16 57 3 18 25Z"/>
+<path fill="#1673bc" d="m18 25 2 17 5-13L57 3Z"/>
+<path fill="#92ddff" d="m20 42 9-7-4-6Z"/>
 </svg>
